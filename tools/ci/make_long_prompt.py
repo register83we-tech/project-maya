@@ -30,6 +30,11 @@ Sound effects are short square-wave blips generated at run time. Sprites are 16x
 FINAL = "\nFinally, write the full C# source for a NES-style BattleTanks game with the mechanics described above.\n"
 
 
+def rep(block: str, i: int) -> str:
+    # only {i} is ours; a block with {NAME}, {i}-like text or braces is left alone
+    return block.replace("{i}", str(i)) if "{i}" in block else block
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tokenizer", help="the pack's tokenizer/ folder; measures the exact token count")
@@ -49,10 +54,10 @@ def main() -> int:
         tok = ST.Tokenizer.from_dir(Path(a.tokenizer))
 
         def count(n: int) -> int:
-            return len(tok.encode("".join(block.format(i=i) for i in range(n)) + final, parse_special=True))
+            return len(tok.encode("".join(rep(block, i) for i in range(n)) + final, parse_special=True))
     else:
         def count(n: int) -> int:                # noqa: F811 - a fallback, printed as an estimate
-            return int(len("".join(block.format(i=i) for i in range(n)) + final) / a.chars_per_token)
+            return int(len("".join(rep(block, i) for i in range(n)) + final) / a.chars_per_token)
 
     est = max(1, int(a.tokens * a.chars_per_token / len(block)))
     lo, hi = 1, max(2, est * 2)
@@ -72,7 +77,7 @@ def main() -> int:
         else:
             hi = mid
     reps = hi
-    text = "".join(block.format(i=i) for i in range(reps)) + final
+    text = "".join(rep(block, i) for i in range(reps)) + final
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
